@@ -126,16 +126,20 @@ public class Fido2Tests
 
         public byte[] _rpIdHash => SHA256.HashData(Encoding.UTF8.GetBytes(rp));
 
+        public bool _byteOrderMarkBeforeClientData;
+
         public byte[] _clientDataJson
         {
             get
             {
-                return JsonSerializer.SerializeToUtf8Bytes(new MockClientData
+                byte[] json = JsonSerializer.SerializeToUtf8Bytes(new MockClientData
                 {
                     Type = "webauthn.create",
                     Challenge = _challenge,
                     Origin = rp
                 });
+
+                return _byteOrderMarkBeforeClientData ? [.. "﻿"u8, .. json] : json;
             }
         }
 

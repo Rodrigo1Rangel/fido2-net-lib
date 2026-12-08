@@ -36,7 +36,8 @@ internal static class L3AssertionHarness
         IsUserHandleOwnerOfCredentialIdAsync isUserHandleOwnerOfCredentialId = null,
         bool viaPreAaguidOverload = false,
         AuthenticatorFlags flags = AuthenticatorFlags.UP | AuthenticatorFlags.UV,
-        AuthenticatorAttachment? authenticatorAttachment = null)
+        AuthenticatorAttachment? authenticatorAttachment = null,
+        bool byteOrderMarkBeforeClientData = false)
     {
         using var ecdsa = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         var parameters = ecdsa.ExportParameters(false);
@@ -51,6 +52,9 @@ internal static class L3AssertionHarness
             Challenge = challenge,
             Origin = Rp
         });
+
+        if (byteOrderMarkBeforeClientData)
+            clientDataJson = [.. "﻿"u8, .. clientDataJson];
 
         byte[] authenticatorData = new AuthenticatorData(
             SHA256.HashData(Encoding.UTF8.GetBytes(Rp)),
